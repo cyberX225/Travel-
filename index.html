@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbf9f4">
+<meta name="theme-color" content="#0e0e1c">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="旅行手帳"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -484,7 +484,7 @@ function seed(){return{trips:[]}}
 /* ---- 資料儲存 ----
    文字資料（旅程、行程、貼紙位置）→ localStorage「tj2」；照片與影片 → IndexedDB「tj2」。
    「tj2r」是版本戳記：每次存檔都會更新，用來發現「另一個分頁已經改過資料」。 */
-const APPVER='2026.12.23-10',KEY='tj2',KREV='tj2r';
+const APPVER='2026.12.23-11',KEY='tj2',KREV='tj2r';
 try{if(localStorage.getItem('tj')!==null){localStorage.removeItem('tj');indexedDB.deleteDatabase('tjv')}}catch(e){} // 舊測試版資料不沿用
 const okId=x=>typeof x=='string'&&/^[\w-]{1,40}$/.test(x),okDay=x=>typeof x=='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&!isNaN(dt(x));
 /* 檢查資料結構；不合格就丟出錯誤，不會動到現有資料 */
@@ -622,7 +622,8 @@ function go(t){if(UI.ed){UI.ed=null;navSync()}UI.tab=t;render()}
 /* 手機返回鍵：每開一層（手帳、編輯舊旅程、視窗）就多一筆瀏覽紀錄，按返回就關掉最上層 */
 let HD=0,HI=0;try{history.replaceState({d:0},'')}catch(e){}
 const layers=()=>($('#app').hidden?0:1)+(UI.ed?1:0)+document.querySelectorAll('.mod').length;
-function navSync(){clearTimeout(navSync.t);navSync.t=setTimeout(()=>{if(HI)return;const n=layers();try{if(n>HD)while(HD<n)history.pushState({d:++HD},'');else if(n<HD){const k=n-HD;HD=n;HI=1;setTimeout(()=>{HI=0},600);history.go(k)}}catch(e){}},30)}
+const barColor=()=>{const c=$('#app').hidden?'#0e0e1c':'#fbf9f4',e=$('meta[name=theme-color]');if(e&&e.content!=c)e.content=c};
+function navSync(){barColor();clearTimeout(navSync.t);navSync.t=setTimeout(()=>{if(HI)return;const n=layers();try{if(n>HD)while(HD<n)history.pushState({d:++HD},'');else if(n<HD){const k=n-HD;HD=n;HI=1;setTimeout(()=>{HI=0},600);history.go(k)}}catch(e){}},30)}
 function backOne(){const m=[...document.querySelectorAll('.mod')].pop();if(m){if(m.classList.contains('lock'))return false;(m.onback||m.close)();return !m.isConnected}
   if(UI.ed){endEdit();return true}if(!$('#app').hidden){showMap();return true}return false}
 addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;if(HI){HI=0;HD=d;navSync();return}HD=d;let g=0;while(layers()>HD&&g++<6&&backOne());navSync()});

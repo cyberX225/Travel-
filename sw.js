@@ -1,5 +1,5 @@
 /* 旅行電子手帳：離線快取。有網路一定拿最新版網頁，沒網路才用上次存下來的 */
-const NAME='tj-journal-v3';
+const NAME='tj-journal-v4';
 const SHELL=['./','./manifest.webmanifest','./icon-192.png','./icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(NAME);
